@@ -1,0 +1,128 @@
+{
+  "users": {
+    "ab438ddc": {
+      "user_id": "ab438ddc",
+      "email": "demo@example.com",
+      "full_name": "Demo Trader",
+      "company": "Demo Corp",
+      "password": "Demo1234",
+      "api_key": "qb_6f408425e54c48e29fd41ec3",
+      "api_secret": "7cb03b9fdbe645148f5ba43abaed0298",
+      "plan": "pro",
+      "role": "admin",
+      "created_at": "2026-06-26T13:22:20.075854+00:00",
+      "updated_at": "2026-06-26T13:22:20.075854+00:00",
+      "email_verified": true,
+      "is_active": true,
+      "settings": {
+        "notifications": true,
+        "theme": "dark",
+        "timezone": "UTC"
+      },
+      "exchange_connections": [],
+      "balance": 10000.0,
+      "total_deposits": 10000.0,
+      "total_withdrawals": 0.0
+    },
+    "admin0001": {
+      "user_id": "admin0001",
+      "email": "admin@example.com",
+      "full_name": "System Admin",
+      "company": "TradingBot Inc",
+      "password": "Admin1234",
+      "api_key": "qb_admin_key_001",
+      "api_secret": "admin_secret_key_001",
+      "plan": "enterprise",
+      "role": "admin",
+      "created_at": "2026-06-26T13:22:20.075854+00:00",
+      "updated_at": "2026-06-26T13:22:20.075854+00:00",
+      "email_verified": true,
+      "is_active": true,
+      "settings": {
+        "notifications": true,
+        "theme": "dark",
+        "timezone": "UTC"
+      },
+      "exchange_connections": [],
+      "balance": 100000.0,
+      "total_deposits": 100000.0,
+      "total_withdrawals": 0.0
+    },
+    "1bfcd2b2-e900-4f79-bf75-2b10c73698fd": {
+      "user_id": "1bfcd2b2-e900-4f79-bf75-2b10c73698fd",
+      "email": "test@example.com",
+      "full_name": "Test User",
+      "company": "",
+      "password_hash": "e9631692f001d95c173bc8e98fe88c9e4d3cd236e3caee705ad953868467170f",
+      "password_salt": "c9c0f9b075864671",
+      "api_key": "qb_237d7e4139bb4d50b5220fd3",
+      "api_secret": "6c3104fbec12497898d30c1aeb8bc1f6",
+      "plan": "free",
+      "role": "viewer",
+      "custom_permissions": [],
+      "denied_permissions": [],
+      "created_at": "2026-07-04T23:24:10.744676+00:00",
+      "updated_at": "2026-07-04T23:24:10.744676+00:00",
+      "email_verified": false,
+      "is_active": true,
+      "settings": {
+        "notifications": true,
+        "theme": "dark",
+        "timezone": "UTC"
+      },
+      "exchange_connections": [],
+      "balance": 0.0,
+      "total_deposits": 0.0,
+      "total_withdrawals": 0.0,
+      "totp_secret": null,
+      "totp_enabled": false,
+      "totp_enabled_at": null,
+      "totp_backup_codes": [],
+      "totp_setup_completed": false
+    },
+    "1d83e903-2f1d-4f77-a596-b6d167f9795b": {
+      "user_id": "1d83e903-2f1d-4f77-a596-b6d167f9795b",
+      "email": "newuser_test@example.com",
+      "full_name": "New Test User",
+      "company": "",
+      "password_hash": "95ed8ca07563c10a39359b27a7eb683bde7747498096abb9bf5065e4afbb8794",
+      "password_salt": "8945d9ffb1024564",
+      "api_key": "qb_8dd69a65cce541a9a33590a0",
+      "api_secret": "d08dc751d08f4e54920ea2066986d0f8",
+      "plan": "free",
+      "role": "viewer",
+      "custom_permissions": [],
+      "denied_permissions": [],
+      "created_at": "2026-07-04T23:36:48.573704+00:00",
+      "updated_at": "2026-07-04T23:36:48.573704+00:00",
+      "email_verified": false,
+      "is_active": true,
+      "settings": {
+        "notifications": true,
+        "theme": "dark",
+        "timezone": "UTC"
+      },
+      "exchange_connections": [],
+      "balance": 0.0,
+      "total_deposits": 0.0,
+      "total_withdrawals": 0.0,
+      "totp_secret": null,
+      "totp_enabled": false,
+      "totp_enabled_at": null,
+      "totp_backup_codes": [],
+      "totp_setup_completed": false
+    }
+  },
+  "email_index": {
+    "demo@example.com": "ab438ddc",
+    "admin@example.com": "admin0001",
+    "test@example.com": "1bfcd2b2-e900-4f79-bf75-2b10c73698fd",
+    "newuser_test@example.com": "1d83e903-2f1d-4f77-a596-b6d167f9795b"
+  },
+  "api_key_index": {
+    "qb_6f408425e54c48e29fd41ec3": "ab438ddc",
+    "qb_admin_key_001": "admin0001",
+    "qb_237d7e4139bb4d50b5220fd3": "1bfcd2b2-e900-4f79-bf75-2b10c73698fd",
+    "qb_8dd69a65cce541a9a33590a0": "1d83e903-2f1d-4f77-a596-b6d167f9795b"
+  }
+}

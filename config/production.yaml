@@ -1,0 +1,135 @@
+# Production Environment Overrides
+system:
+  environment: "production"
+  log_level: "INFO"
+
+api:
+  openai:
+    # Replace with your actual OpenAI API key via environment variable
+    # Example: api_key: "sk-proj-xxxxxxxxxxxxxxxx"
+    api_key: "${OPENAI_API_KEY}"
+    model: "gpt-4o-mini"
+
+data:
+  ingestion:
+    exchanges:
+      binance:
+        enabled: true
+      okx:
+        enabled: true
+      coinbase:
+        enabled: true
+  storage:
+    retention_days: 365
+    object_store:
+      provider: s3
+      endpoint: s3.amazonaws.com
+      region: us-east-1
+      bucket:
+        models: quant-models-prod
+        backups: quant-backups-prod
+        archives: quant-archives-prod
+      encryption:
+        type: aws:kms
+        key_id: ${AWS_KMS_KEY_ID:-}
+      versioning: true
+  quality:
+    outlier_detection:
+      zscore_threshold: 3.5
+      iqr_multiplier: 2.0
+      mad_threshold: 4.0
+      isolation_forest_contamination: 0.03
+      consensus_required: true
+  features:
+    store:
+      online_store:
+        type: redis
+        host: redis
+        port: 6379
+      offline_store:
+        type: parquet
+        path: s3://feature-store/offline
+      registry:
+        path: s3://feature-store/registry
+        cache_ttl_seconds: 300
+
+portfolio:
+  # IMPORTANT: Set this to your actual exchange account balance.
+  # This is the real capital the system will use for trading.
+  initial_capital: 100000.0
+  risk:
+    max_drawdown: 0.15
+    daily_loss_limit: 0.05
+    weekly_loss_limit: 0.10
+    engine:
+      risk_model: ewma_cov
+      var_method: historical
+      ewma_lambda: 0.94
+      confidence_level: 0.99
+      stress_scenarios:
+        - crypto_crash_2020
+        - covid_crash
+        - liquidity_crisis
+        - flash_crash
+        - stablecoin_depeg
+        - china_crackdown
+        - leverage_cascade
+
+execution:
+  default_order_type: "limit"
+  exchanges:
+    binance:
+      taker_fee: 0.001
+      maker_fee: 0.001
+
+expectation:
+  significance:
+    default_method: "zscore"
+    confidence_level: 0.99
+    zscore_threshold: 2.576
+    bootstrap_iterations: 50000
+    multiple_testing_correction: "benjamini_hochberg"
+    min_sample_size: 50
+
+rotation:
+  cooldown_period_minutes: 480
+  min_allocation: 0.03
+  max_allocation: 0.35
+  scoring:
+    base_weight: 0.30
+    regime_weight: 0.25
+    performance_weight: 0.20
+    risk_weight: 0.15
+    crowding_weight: 0.10
+  triggers:
+    - regime_shift
+    - performance_degradation
+    - risk_breach
+    - crowding_exceeded
+
+monitoring:
+  alerting:
+    enabled: true
+    channels: ["log", "console", "email", "slack", "pagerduty"]
+    pagerduty_routing_key: ${PAGERDUTY_ROUTING_KEY:-}
+    email_recipients:
+      - ops@example.com
+      - trading@example.com
+  logging:
+    level: "INFO"
+    json_format: true
+    sentry_dsn: ${SENTRY_DSN:-}
+
+security:
+  key_manager:
+    provider: vault
+    vault_addr: http://vault:8200
+    vault_token: ${VAULT_TOKEN:-}
+    key_rotation_days: 30
+  audit:
+    log_retention_days: 730
+    chain_verification_enabled: true
+  reconciliation:
+    enabled: true
+    interval_seconds: 300
+    tolerance_bps: 5

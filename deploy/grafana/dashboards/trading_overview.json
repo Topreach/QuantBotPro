@@ -1,0 +1,62 @@
+{
+  "title": "Trading System Overview",
+  "version": 1,
+  "panels": [
+    {
+      "title": "Portfolio Value",
+      "type": "graph",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "targets": [
+        {"expr": "quant_system_portfolio_value", "legendFormat": "Portfolio Value"}
+      ]
+    },
+    {
+      "title": "Drawdown",
+      "type": "graph",
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "targets": [
+        {"expr": "quant_system_drawdown_pct", "legendFormat": "Drawdown %"}
+      ]
+    },
+    {
+      "title": "Active Positions",
+      "type": "stat",
+      "gridPos": {"x": 0, "y": 8, "w": 4, "h": 4},
+      "targets": [
+        {"expr": "quant_system_active_positions", "legendFormat": "Positions"}
+      ]
+    },
+    {
+      "title": "Total Exposure",
+      "type": "stat",
+      "gridPos": {"x": 4, "y": 8, "w": 4, "h": 4},
+      "targets": [
+        {"expr": "quant_system_total_exposure", "legendFormat": "Exposure"}
+      ]
+    },
+    {
+      "title": "Order Fill Rate",
+      "type": "stat",
+      "gridPos": {"x": 8, "y": 8, "w": 4, "h": 4},
+      "targets": [
+        {"expr": "rate(quant_system_orders_filled_total[5m]) / rate(quant_system_orders_submitted_total[5m])", "legendFormat": "Fill Rate"}
+      ]
+    },
+    {
+      "title": "Order Latency (p95)",
+      "type": "graph",
+      "gridPos": {"x": 0, "y": 12, "w": 12, "h": 8},
+      "targets": [
+        {"expr": "histogram_quantile(0.95, rate(quant_system_order_latency_seconds_bucket[5m]))", "legendFormat": "p95 Latency"}
+      ]
+    },
+    {
+      "title": "Slippage (bps)",
+      "type": "graph",
+      "gridPos": {"x": 12, "y": 12, "w": 12, "h": 8},
+      "targets": [
+        {"expr": "rate(quant_system_slippage_bps_sum[5m]) / rate(quant_system_slippage_bps_count[5m])", "legendFormat": "Avg Slippage"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+# =============================================================================
+# Grafana Datasource Configuration
+# =============================================================================
+
+apiVersion: 1
+
+datasources:
+  - name: QuestDB
+    type: questdb-questdb-datasource
+    access: proxy
+    url: http://questdb:9000
+    isDefault: true
+    editable: false
+
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: false
+    editable: false

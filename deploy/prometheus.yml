@@ -1,0 +1,79 @@
+# =============================================================================
+# Prometheus Configuration
+# =============================================================================
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  scrape_timeout: 10s
+
+  external_labels:
+    system: quant-trading
+    environment: production
+
+# Alertmanager configuration
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: []
+
+# Rule files
+rule_files:
+  - "alerts.yml"
+
+# Scrape configurations
+scrape_configs:
+  # System metrics
+  - job_name: "trading-engine"
+    scrape_interval: 10s
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - "trading-engine:8000"
+        labels:
+          service: "trading-engine"
+
+  - job_name: "data-ingestion"
+    scrape_interval: 10s
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - "data-ingestion:8000"
+        labels:
+          service: "data-ingestion"
+
+  - job_name: "feature-computation"
+    scrape_interval: 15s
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - "feature-computation:8000"
+        labels:
+          service: "feature-computation"
+
+  # Infrastructure metrics
+  - job_name: "questdb"
+    scrape_interval: 15s
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - "questdb:9000"
+        labels:
+          service: "questdb"
+
+  - job_name: "redis"
+    scrape_interval: 15s
+    static_configs:
+      - targets:
+          - "redis:6379"
+        labels:
+          service: "redis"
+
+  # Docker daemon metrics
+  - job_name: "docker"
+    scrape_interval: 30s
+    static_configs:
+      - targets:
+          - "docker:9323"
+        labels:
+          service: "docker"

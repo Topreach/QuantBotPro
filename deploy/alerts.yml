@@ -1,0 +1,93 @@
+# =============================================================================
+# Alerting Rules
+# =============================================================================
+
+groups:
+  - name: trading_alerts
+    interval: 30s
+    rules:
+      # System Health
+      - alert: SystemDown
+        expr: up{job="trading-engine"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Trading engine is down"
+          description: "Trading engine has been unreachable for more than 1 minute."
+
+      # Risk Alerts
+      - alert: HighDrawdown
+        expr: quant_system_drawdown_pct > 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High drawdown detected"
+          description: "Current drawdown is {{ $value }}%"
+
+      - alert: CriticalDrawdown
+        expr: quant_system_drawdown_pct > 14
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Critical drawdown detected"
+          description: "Current drawdown is {{ $value }}%, approaching 15% hard limit"
+
+      # Performance Alerts
+      - alert: HighSlippage
+        expr: rate(quant_system_slippage_bps_sum[5m]) / rate(quant_system_slippage_bps_count[5m]) > 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High average slippage"
+          description: "Average slippage is {{ $value }} bps"
+
+      - alert: LowFillRate
+        expr: rate(quant_system_orders_filled_total[5m]) / rate(quant_system_orders_submitted_total[5m]) < 0.5
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low order fill rate"
+          description: "Fill rate is {{ $value | humanizePercentage }}"
+
+      # Data Pipeline Alerts
+      - alert: DataStall
+        expr: rate(quant_system_ticks_received_total[5m]) == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Data pipeline stalled"
+          description: "No ticks received in the last 2 minutes"
+
+      - alert: HighDataRejection
+        expr: rate(quant_system_ticks_rejected_total[5m]) / rate(quant_system_ticks_received_total[5m]) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High data rejection rate"
+          description: "{{ $value | humanizePercentage }} of ticks are being rejected"
+
+      # Resource Alerts
+      - alert: HighMemoryUsage
+        expr: quant_system_memory_usage_bytes > 1e9
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage"
+          description: "Memory usage is {{ $value | humanizeBytes }}"
+
+      - alert: HighCPUUsage
+        expr: quant_system_cpu_percent > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage"
+          description: "CPU usage is {{ $value }}%"

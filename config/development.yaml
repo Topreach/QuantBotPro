@@ -1,0 +1,45 @@
+# Development Environment Overrides
+system:
+  environment: "development"
+  log_level: "DEBUG"
+
+api:
+  openai:
+    # Your OpenAI API key for AI-powered Trading Copilot
+    # Get one at: https://platform.openai.com/api-keys
+    # IMPORTANT: Set via OPENAI_API_KEY environment variable or .env file
+    api_key: ""
+    model: "gpt-4o-mini"
+
+data:
+  ingestion:
+    exchanges:
+      binance:
+        enabled: true
+      okx:
+        enabled: false
+      coinbase:
+        enabled: false
+  storage:
+    retention_days: 7
+
+portfolio:
+  # Set your initial capital here. This is used as the starting balance.
+  # In production, this should match your actual exchange account balance.
+  initial_capital: 10000.0
+  risk:
+    max_drawdown: 0.30
+    daily_loss_limit: 0.10
+
+execution:
+  default_order_type: "limit"
+  exchanges:
+    binance:
+      taker_fee: 0.001
+      maker_fee: 0.001
+
+monitoring:
+  alerting:
+    enabled: false
+  logging:
+    level: "DEBUG"

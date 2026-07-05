@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel — AI Quant Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/static/admin.css">
+</head>
+<body>
+    <!-- Login Overlay -->
+    <div id="admin-login-overlay" class="admin-login-overlay">
+        <div class="admin-login-modal">
+            <div class="admin-login-header">
+                <div class="admin-login-logo">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h2>Admin Access</h2>
+                <p>Authorized personnel only</p>
+            </div>
+            <form id="admin-login-form" onsubmit="handleAdminLogin(event)">
+                <div class="admin-form-group">
+                    <label><i class="fas fa-envelope"></i> Email</label>
+                    <input type="email" id="admin-email" placeholder="admin@example.com" required>
+                </div>
+                <div class="admin-form-group">
+                    <label><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" id="admin-password" placeholder="Enter admin password" required>
+                </div>
+                <div class="admin-form-group" style="margin-top:4px;">
+                    <label class="admin-checkbox-label">
+                        <input type="checkbox" id="admin-remember"> Remember me
+                    </label>
+                </div>
+                <button type="submit" id="admin-login-btn" class="admin-btn admin-btn-primary admin-btn-full">
+                    <i class="fas fa-shield-halved"></i> Authenticate
+                </button>
+                <div id="admin-login-error" class="admin-login-error hidden">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span id="admin-login-error-msg">Invalid credentials</span>
+                </div>
+            </form>
+            <div class="admin-login-footer">
+                <a href="/" class="admin-link"><i class="fas fa-arrow-left"></i> Back to User Dashboard</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="admin-dashboard" class="admin-dashboard hidden">
+        <!-- Top Navigation -->
+        <header class="admin-topbar">
+            <div class="admin-topbar-left">
+                <button class="admin-toggle-btn" onclick="toggleAdminSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="admin-brand">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Admin Panel</span>
+                </div>
+            </div>
+            <div class="admin-topbar-center">
+                <div class="admin-search">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search admin pages..." oninput="filterAdminNav(this.value)">
+                </div>
+            </div>
+            <div class="admin-topbar-right">
+                <div class="admin-topbar-item" onclick="loadAdminNotifications()" title="Notifications">
+                    <i class="fas fa-bell"></i>
+                    <span class="admin-badge-dot" id="admin-notif-dot"></span>
+                </div>
+                <div class="admin-topbar-item" title="System Status">
+                    <i class="fas fa-circle" id="admin-sys-status" style="color:var(--admin-green);font-size:10px;"></i>
+                </div>
+                <div class="admin-user-menu" onclick="toggleAdminUserMenu()">
+                    <div class="admin-avatar">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <span id="admin-user-name">Admin</span>
+                    <i class="fas fa-chevron-down"></i>
+                    <div id="admin-user-dropdown" class="admin-dropdown hidden">
+                        <a onclick="switchAdminTab('admin-settings')"><i class="fas fa-cog"></i> Settings</a>
+                        <a onclick="switchAdminTab('admin-audit')"><i class="fas fa-clipboard-list"></i> Audit Log</a>
+                        <hr>
+                        <a onclick="handleAdminLogout()" style="color:var(--admin-red)"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="admin-body">
+            <!-- Sidebar -->
+            <nav class="admin-sidebar" id="admin-sidebar">
+                <div class="admin-sidebar-section">Overview</div>
+                <a class="admin-nav-link active" data-tab="admin-overview" onclick="switchAdminTab('admin-overview')">
+                    <i class="fas fa-chart-pie"></i><span>Executive Dashboard</span>
+                </a>
+                <a class="admin-nav-link" data-tab="admin-revenue" onclick="switchAdminTab('admin-revenue')">
+                    <i class="fas fa-dollar-sign"></i><span>Revenue Analytics</span>
+                </a>
+                <a class="admin-nav-link" data-tab="admin-health" onclick="switchAdminTab('admin-health')">
+                    <i class="fas fa-heartbeat"></i><span>System Health</span>
+                </a>
+
+                <div class="admin-sidebar-section">Operations</div>
+                <a class="admin-nav-link" data-tab="admin-users" onclick="switchAdminTab('admin-users')">
+                    <i class="fas fa-users"></i><span>User Management</span>
+                </a>
+                <a class="admin-nav-link" data-tab="admin-subscriptions" onclick="switchAdminTab('admin-subscriptions')">
+                    <i class="fas fa-credit-card"></i><span>Subscription Management</span>
+                </a>
+                <a class="admin-nav-link" data-tab="admin-support" onclick="switchAdminTab('admin-support')">
+                    <i class="fas fa-headset"></i><span>Support Center</span>
+                </a>
+
+                <div class="admin-sidebar-section">AI & Trading</div>
+                <a class="admin-nav-link" data-tab="admin-models" onclick="switchAdminTab('admin-models')">
+                    <i class="fas fa-brain"></i><span>AI Model Management</span>
+                </a>
+                <a class="admin-nav-link" data-tab="admin-signals" onclick="switchAdminTab('admin-signals')">
+                    <i class="fas fa-chart-line"></i><span>Signal Management</span>
+                </a>
+                <a class="admin-nav-link" data-tab="admin-strategies" onclick="switchAdminTab('admin-strategies')">
+                    <i class="fas fa-chess"></i><span>Strategy Management</span>
+                </a>
+                <a class="admin-nav-link" data-tab="admin-marketdata" onclick="switchAdminTab('admin-marketdata')">
+                    <i class="fas fa-database"></i><span>Market Data Management</span>
+                </a>
+
+                <div class="admin-sidebar-section">Infrastructure</div>
+                <a class="admin-nav-link" data-tab="admin-exchanges" onclick="switchAdminTab('admin-exchanges')">
+                    <i class="fas fa-exchange-alt"></i><span>Exchange Management</span>
+                </a>
+                <a class="admin-nav-link" data-tab="admin-webhooks" onclick="switchAdminTab('admin-webhooks')">
+                    <i class="fas fa-plug"></i><span>Webhooks</span>
+                </a>
+                <a class="admin-nav-link" data-tab="admin-logs" onclick="switchAdminTab('admin-logs')">
+                    <i class="fas fa-list"></i><span>Logs</span>
+                </a>
+                <a class="admin-nav-link" data-tab="admin-backup" onclick="switchAdminTab('admin-backup')">
+                    <i class="fas fa-cloud-upload-alt"></i><span>Backup & Recovery</span>
+                </a>
+
+                <div class="admin-sidebar-section">Governance</div>
+                <a class="admin-nav-link" data-tab="admin-security" onclick="switchAdminTab('admin-security')">
+                    <i class="fas fa-lock"></i><span>Security Center</span>
+                </a>
+                <a class="admin-nav-link" data-tab="admin-audit" onclick="switchAdminTab('admin-audit')">
+                    <i class="fas fa-clipboard-list"></i><span>Audit Center</span>
+                </a>
+                <a class="admin-nav-link" data-tab="admin-content" onclick="switchAdminTab('admin-content')">
+                    <i class="fas fa-file-alt"></i><span>Content Management</span>
+                </a>
+                <a class="admin-nav-link" data-tab="admin-developer" onclick="switchAdminTab('admin-developer')">
+                    <i class="fas fa-code"></i><span>Developer Center</span>
+                </a>
+
+                <div class="admin-sidebar-section">Monitoring</div>
+                <a class="admin-nav-link" data-tab="admin-news" onclick="switchAdminTab('admin-news')">
+                    <i class="fas fa-newspaper"></i><span>News Management</span>
+                </a>
+                <a class="admin-nav-link" data-tab="admin-whale" onclick="switchAdminTab('admin-whale')">
+                    <i class="fas fa-fish"></i><span>Whale Monitoring</span>
+                </a>
+                <a class="admin-nav-link" data-tab="admin-risk" onclick="switchAdminTab('admin-risk')">
+                    <i class="fas fa-shield-alt"></i><span>Risk Configuration</span>
+                </a>
+                <a class="admin-nav-link" data-tab="admin-alerts" onclick="switchAdminTab('admin-alerts')">
+                    <i class="fas fa-bell"></i><span>Alert Management</span>
+                </a>
+                <a class="admin-nav-link" data-tab="admin-apigateway" onclick="switchAdminTab('admin-apigateway')">
+                    <i class="fas fa-network-wired"></i><span>API Gateway</span>
+                </a>
+                <a class="admin-nav-link" data-tab="admin-analytics" onclick="switchAdminTab('admin-analytics')">
+                    <i class="fas fa-chart-bar"></i><span>Analytics</span>
+                </a>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="admin-main" id="admin-main">
+                <!-- Executive Dashboard -->
+                <div class="admin-tab active" id="tab-admin-overview">
+                    <div class="admin-tab-header">
+                        <h2><i class="fas fa-chart-pie"></i> Executive Dashboard</h2>
+                        <p>Real-time platform overview and key metrics</p>
+                    </div>
+                    <div class="admin-stats-grid" id="admin-exec-stats">
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon" style="background:rgba(99,102,241,0.15);color:#6366f1"><i class="fas fa-dollar-sign"></i></div>
+                            <div>
+                                <div class="admin-stat-value" id="exec-revenue">$0</div>
+                                <div class="admin-stat-label">Total Revenue</div>
+                            </div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon" style="background:rgba(34,197,94,0.15);color:#22c55e"><i class="fas fa-users"></i></div>
+                            <div>
+                                <div class="admin-stat-value" id="exec-active-users">0</div>
+                                <div class="admin-stat-label">Active Users</div>
+                            </div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon" style="background:rgba(234,179,8,0.15);color:#eab308"><i class="fas fa-exchange-alt"></i></div>
+                            <div>
+                                <div class="admin-stat-value" id="exec-trades">0</div>
+                                <div class="admin-stat-label">Total Trades</div>
+                            </div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon" style="background:rgba(59,130,246,0.15);color:#3b82f6"><i class="fas fa-brain"></i></div>
+                            <div>
+                                <div class="admin-stat-value" id="exec-ai-accuracy">0%</div>
+                                <div class="admin-stat-label">AI Accuracy</div>
+                            </div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon" style="background:rgba(139,92,246,0.15);color:#8b5cf6"><i class="fas fa-server"></i></div>
+                            <div>
+                                <div class="admin-stat-value" id="exec-uptime">--</div>
+                                <div class="admin-stat-label">System Uptime</div>
+                            </div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon" style="background:rgba(236,72,153,0.15);color:#ec4899"><i class="fas fa-robot"></i></div>
+                            <div>
+                                <div class="admin-stat-value" id="exec-models">0</div>
+                                <div class="admin-stat-label">Active Models</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="admin-section">
+                        <div class="admin-section-header">
+                            <h3><i class="fas fa-activity"></i> Recent Activity</h3>
+                            <button class="admin-btn admin-btn-sm" onclick="loadAdminActivity()"><i class="fas fa-sync"></i> Refresh</button>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-activity-table">
+                                <thead>
+                                    <tr>
+                                        <th>Time</th>
+                                        <th>User</th>
+                                        <th>Action</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-activity-tbody">
+                                    <tr><td colspan="4" class="admin-empty">Loading activity...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Revenue Analytics -->
+                <div class="admin-tab" id="tab-admin-revenue">
+                    <div class="admin-tab-header">
+                        <h2><i class="fas fa-dollar-sign"></i> Revenue Analytics</h2>
+                        <p>Financial performance and subscription metrics</p>
+                    </div>
+                    <div class="admin-stats-grid">
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon" style="background:rgba(34,197,94,0.15);color:#22c55e"><i class="fas fa-chart-line"></i></div>
+                            <div>
+                                <div class="admin-stat-value" id="rev-mrr">$0</div>
+                                <div class="admin-stat-label">Monthly Recurring Revenue</div>
+                            </div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon" style="background:rgba(99,102,241,0.15);color:#6366f1"><i class="fas fa-chart-bar"></i></div>
+                            <div>
+                                <div class="admin-stat-value" id="rev-arr">$0</div>
+                                <div class="admin-stat-label">Annual Recurring Revenue</div>
+                            </div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon" style="background:rgba(234,179,8,0.15);color:#eab308"><i class="fas fa-user-minus"></i></div>
+                            <div>
+                                <div class="admin-stat-value" id="rev-churn">0%</div>
+                                <div class="admin-stat-label">Churn Rate</div>
+                            </div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon" style="background:rgba(59,130,246,0.15);color:#3b82f6"><i class="fas fa-trending-up"></i></div>
+                            <div>
+                                <div class="admin-stat-value" id="rev-growth">0%</div>
+                                <div class="admin-stat-label">Growth Rate</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="admin-section">
+                        <div class="admin-section-header">
+                            <h3><i class="fas fa-crown"></i> Top Customers</h3>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-top-customers-table">
+                                <thead>
+                                    <tr>
+                                        <th>Customer</th>
+                                        <th>Plan</th>
+                                        <th>Revenue</th>
+                                        <th>Trades</th>
+                                        <th>Since</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-top-customers-tbody">
+                                    <tr><td colspan="5" class="admin-empty">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Health -->
+                <div class="admin-tab" id="tab-admin-health">
+                    <div class="admin-tab-header">
+                        <h2><i class="fas fa-heartbeat"></i> System Health</h2>
+                        <p>Infrastructure monitoring and performance metrics</p>
+                    </div>
+                    <div class="admin-health-grid" id="admin-health-grid">
+                        <div class="admin-health-card">
+                            <div class="admin-health-label"><i class="fas fa-microchip"></i> CPU</div>
+                            <div class="admin-health-bar"><div class="admin-health-fill" id="health-cpu" style="width:0%"></div></div>
+                            <div class="admin-health-value" id="health-cpu-val">0%</div>
+                        </div>
+                        <div class="admin-health-card">
+                            <div class="admin-health-label"><i class="fas fa-memory"></i> Memory</div>
+                            <div class="admin-health-bar"><div class="admin-health-fill" id="health-memory" style="width:0%"></div></div>
+                            <div class="admin-health-value" id="health-memory-val">0%</div>
+                        </div>
+                        <div class="admin-health-card">
+                            <div class="admin-health-label"><i class="fas fa-database"></i> Database</div>
+                            <div class="admin-health-bar"><div class="admin-health-fill" id="health-db" style="width:0%"></div></div>
+                            <div class="admin-health-value" id="health-db-val">0%</div>
+                        </div>
+                        <div class="admin-health-card">
+                            <div class="admin-health-label"><i class="fas fa-plug"></i> API</div>
+                            <div class="admin-health-bar"><div class="admin-health-fill" id="health-api" style="width:0%"></div></div>
+                            <div class="admin-health-value" id="health-api-val">0%</div>
+                        </div>
+                        <div class="admin-health-card">
+                            <div class="admin-health-label"><i class="fas fa-hdd"></i> Storage</div>
+                            <div class="admin-health-bar"><div class="admin-health-fill" id="health-storage" style="width:0%"></div></div>
+                            <div class="admin-health-value" id="health-storage-val">0%</div>
+                        </div>
+                        <div class="admin-health-card">
+                            <div class="admin-health-label"><i class="fas fa-bolt"></i> Cache</div>
+                            <div class="admin-health-bar"><div class="admin-health-fill" id="health-cache" style="width:0%"></div></div>
+                            <div class="admin-health-value" id="health-cache-val">0%</div>
+                        </div>
+                    </div>
+                    <div class="admin-section">
+                        <div class="admin-section-header">
+                            <h3><i class="fas fa-exchange-alt"></i> Exchange Status</h3>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-exchange-status-table">
+                                <thead>
+                                    <tr>
+                                        <th>Exchange</th>
+                                        <th>Status</th>
+                                        <th>Latency</th>
+                                        <th>Rate Limit</th>
+                                        <th>Last Sync</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-exchange-status-tbody">
+                                    <tr><td colspan="5" class="admin-empty">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User Management -->
+                <div class="admin-tab" id="tab-admin-users">
+                    <div class="admin-tab-header">
+                        <h2><i class="fas fa-users"></i> User Management</h2>
+                        <p>Manage platform users, roles, and permissions</p>
+                    </div>
+                    <div class="admin-stats-grid">
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon" style="background:rgba(99,102,241,0.15);color:#6366f1"><i class="fas fa-users"></i></div>
+                            <div>
+                                <div class="admin-stat-value" id="admin-total-users">0</div>
+                                <div class="admin-stat-label">Total Users</div>
+                            </div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon" style="background:rgba(34,197,94,0.15);color:#22c55e"><i class="fas fa-star"></i></div>
+                            <div>
+                                <div class="admin-stat-value" id="admin-pro-users">0</div>
+                                <div class="admin-stat-label">Pro Users</div>
+                            </div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon" style="background:rgba(234,179,8,0.15);color:#eab308"><i class="fas fa-wallet"></i></div>
+                            <div>
+                                <div class="admin-stat-value" id="admin-total-balance">$0</div>
+                                <div class="admin-stat-label">Total Balance</div>
+                            </div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon" style="background:rgba(239,68,68,0.15);color:#ef4444"><i class="fas fa-exchange-alt"></i></div>
+                            <div>
+                                <div class="admin-stat-value" id="admin-total-exchanges">0</div>
+                                <div class="admin-stat-label">Exchange Connections</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="admin-section">
+                        <div class="admin-section-header">
+                            <h3><i class="fas fa-users-cog"></i> All Users</h3>
+                            <div class="admin-section-actions">
+                                <input type="text" class="admin-input admin-input-sm" id="admin-user-search" placeholder="Search users..." oninput="filterAdminUsers(this.value)">
+                                <button class="admin-btn admin-btn-sm" onclick="loadAdminUsers()"><i class="fas fa-sync"></i> Refresh</button>
+                            </div>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-users-table">
+                                <thead>
+                                    <tr>
+                                        <th>User ID</th>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Plan</th>
+                                        <th>Role</th>
+                                        <th>Balance</th>
+                                        <th>Exchanges</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-users-tbody">
+                                    <tr><td colspan="9" class="admin-empty">Loading users...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Subscription Management -->
+                <div class="admin-tab" id="tab-admin-subscriptions">
+                    <div class="admin-tab-header">
+                        <h2><i class="fas fa-credit-card"></i> Subscription Management</h2>
+                        <p>Manage plans, coupons, payments, and renewals</p>
+                    </div>
+                    <div class="admin-section">
+                        <div class="admin-section-header">
+                            <h3><i class="fas fa-tags"></i> Plans Overview</h3>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-plans-table">
+                                <thead>
+                                    <tr>
+                                        <th>Plan</th>
+                                        <th>Subscribers</th>
+                                        <th>Price</th>
+                                        <th>MRR</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-plans-tbody">
+                                    <tr><td colspan="6" class="admin-empty">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="admin-section">
+                        <div class="admin-section-header">
+                            <h3><i class="fas fa-receipt"></i> Recent Payments</h3>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-payments-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>User</th>
+                                        <th>Amount</th>
+                                        <th>Currency</th>
+                                        <th>Plan</th>
+                                        <th>Method</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-payments-tbody">
+                                    <tr><td colspan="7" class="admin-empty">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Crypto Payments Section -->
+                    <div class="admin-section">
+                        <div class="admin-section-header">
+                            <h3><i class="fas fa-coins"></i> Crypto Payments</h3>
+                            <div class="admin-section-actions">
+                                <button class="btn btn-sm btn-outline" onclick="loadAdminCryptoPayments()"><i class="fas fa-sync"></i> Refresh</button>
+                                <button class="btn btn-sm btn-outline" onclick="expireStaleCryptoPayments()"><i class="fas fa-clock"></i> Expire Stale</button>
+                            </div>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-crypto-payments-table">
+                                <thead>
+                                    <tr>
+                                        <th>Payment ID</th>
+                                        <th>User</th>
+                                        <th>Plan</th>
+                                        <th>Amount</th>
+                                        <th>Currency</th>
+                                        <th>Method</th>
+                                        <th>Status</th>
+                                        <th>Created</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-crypto-payments-tbody">
+                                    <tr><td colspan="9" class="admin-empty">Loading crypto payments...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Support Center -->
+                <div class="admin-tab" id="tab-admin-support">
+                    <div class="admin-tab-header">
+                        <h2><i class="fas fa-headset"></i> Support Center</h2>
+                        <p>Manage tickets, feedback, and user inquiries</p>
+                    </div>
+                    <div class="admin-stats-grid">
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon" style="background:rgba(239,68,68,0.15);color:#ef4444"><i class="fas fa-ticket"></i></div>
+                            <div>
+                                <div class="admin-stat-value" id="support-open">0</div>
+                                <div class="admin-stat-label">Open Tickets</div>
+                            </div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon" style="background:rgba(34,197,94,0.15);color:#22c55e"><i class="fas fa-check-circle"></i></div>
+                            <div>
+                                <div class="admin-stat-value" id="support-resolved">0</div>
+                                <div class="admin-stat-label">Resolved</div>
+                            </div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon" style="background:rgba(234,179,8,0.15);color:#eab308"><i class="fas fa-clock"></i></div>
+                            <div>
+                                <div class="admin-stat-value" id="support-avg-time">0h</div>
+                                <div class="admin-stat-label">Avg Response Time</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="admin-section">
+                        <div class="admin-section-header">
+                            <h3><i class="fas fa-ticket-alt"></i> Support Tickets</h3>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-tickets-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>User</th>
+                                        <th>Subject</th>
+                                        <th>Priority</th>
+                                        <th>Status</th>
+                                        <th>Created</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-tickets-tbody">
+                                    <tr><td colspan="6" class="admin-empty">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Model Management -->
+                <div class="admin-tab" id="tab-admin-models">
+                    <div class="admin-tab-header">
+                        <h2><i class="fas fa-brain"></i> AI Model Management</h2>
+                        <p>Monitor and manage AI models, training, and deployment</p>
+                    </div>
+                    <div class="admin-stats-grid">
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon" style="background:rgba(99,102,241,0.15);color:#6366f1"><i class="fas fa-robot"></i></div>
+                            <div>
+                                <div class="admin-stat-value" id="models-active">0</div>
+                                <div class="admin-stat-label">Active Models</div>
+                            </div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon" style="background:rgba(34,197,94,0.15);color:#22c55e"><i class="fas fa-check-double"></i></div>
+                            <div>
+                                <div class="admin-stat-value" id="models-accuracy">0%</div>
+                                <div class="admin-stat-label">Avg Accuracy</div>
+                            </div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon" style="background:rgba(234,179,8,0.15);color:#eab308"><i class="fas fa-exclamation-triangle"></i></div>
+                            <div>
+                                <div class="admin-stat-value" id="models-drift">0</div>
+                                <div class="admin-stat-label">Drift Alerts</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="admin-section">
+                        <div class="admin-section-header">
+                            <h3><i class="fas fa-cube"></i> Model Registry</h3>
+                            <button class="admin-btn admin-btn-sm" onclick="loadAdminModels()"><i class="fas fa-sync"></i> Refresh</button>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-models-table">
+                                <thead>
+                                    <tr>
+                                        <th>Model</th>
+                                        <th>Version</th>
+                                        <th>Accuracy</th>
+                                        <th>Status</th>
+                                        <th>Last Trained</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-models-tbody">
+                                    <tr><td colspan="6" class="admin-empty">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Signal Management -->
+                <div class="admin-tab" id="tab-admin-signals">
+                    <div class="admin-tab-header">
+                        <h2><i class="fas fa-chart-line"></i> Signal Management</h2>
+                        <p>Monitor signal quality, confidence, and model comparison</p>
+                    </div>
+                    <div class="admin-section">
+                        <div class="admin-section-header">
+                            <h3><i class="fas fa-signal"></i> Signal History</h3>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-signals-table">
+                                <thead>
+                                    <tr>
+                                        <th>Time</th>
+                                        <th>Symbol</th>
+                                        <th>Signal</th>
+                                        <th>Confidence</th>
+                                        <th>Model</th>
+                                        <th>Outcome</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-signals-tbody">
+                                    <tr><td colspan="6" class="admin-empty">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Strategy Management -->
+                <div class="admin-tab" id="tab-admin-strategies">
+                    <div class="admin-tab-header">
+                        <h2><i class="fas fa-chess"></i> Strategy Management</h2>
+                        <p>Enable/disable strategies, configure parameters, monitor performance</p>
+                    </div>
+                    <div class="admin-section">
+                        <div class="admin-section-header">
+                            <h3><i class="fas fa-chess-queen"></i> Available Strategies</h3>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-strategies-table">
+                                <thead>
+                                    <tr>
+                                        <th>Strategy</th>
+                                        <th>Status</th>
+                                        <th>Win Rate</th>
+                                        <th>Sharpe</th>
+                                        <th>Drawdown</th>
+                                        <th>Trades</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-strategies-tbody">
+                                    <tr><td colspan="7" class="admin-empty">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Market Data Management -->
+                <div class="admin-tab" id="tab-admin-marketdata">
+                    <div class="admin-tab-header">
+                        <h2><i class="fas fa-database"></i> Market Data Management</h2>
+                        <p>Data sources, validation, latency monitoring</p>
+                    </div>
+                    <div class="admin-section">
+                        <div class="admin-section-header">
+                            <h3><i class="fas fa-satellite-dish"></i> Data Sources</h3>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-datasources-table">
+                                <thead>
+                                    <tr>
+                                        <th>Source</th>
+                                        <th>Type</th>
+                                        <th>Status</th>
+                                        <th>Latency</th>
+                                        <th>Last Update</th>
+                                        <th>Quality</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-datasources-tbody">
+                                    <tr><td colspan="6" class="admin-empty">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Exchange Management -->
+                <div class="admin-tab" id="tab-admin-exchanges">
+                    <div class="admin-tab-header">
+                        <h2><i class="fas fa-exchange-alt"></i> Exchange Management</h2>
+                        <p>Monitor exchange connectivity, API status, and rate limits</p>
+                    </div>
+                    <div class="admin-section">
+                        <div class="admin-section-header">
+                            <h3><i class="fas fa-server"></i> Exchange Status</h3>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-exchanges-table">
+                                <thead>
+                                    <tr>
+                                        <th>Exchange</th>
+                                        <th>API Status</th>
+                                        <th>Rate Limit</th>
+                                        <th>Latency</th>
+                                        <th>Connections</th>
+                                        <th>Health</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-exchanges-tbody">
+                                    <tr><td colspan="6" class="admin-empty">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Webhooks -->
+                <div class="admin-tab" id="tab-admin-webhooks">
+                    <div class="admin-tab-header">
+                        <h2><i class="fas fa-plug"></i> Webhooks</h2>
+                        <p>Manage webhook endpoints, retry queues, and delivery logs</p>
+                    </div>
+                    <div class="admin-section">
+                        <div class="admin-section-header">
+                            <h3><i class="fas fa-list"></i> Delivery Logs</h3>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-webhooks-table">
+                                <thead>
+                                    <tr>
+                                        <th>Endpoint</th>
+                                        <th>Event</th>
+                                        <th>Status</th>
+                                        <th>Attempts</th>
+                                        <th>Last Delivery</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-webhooks-tbody">
+                                    <tr><td colspan="5" class="admin-empty">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Logs -->
+                <div class="admin-tab" id="tab-admin-logs">
+                    <div class="admin-tab-header">
+                        <h2><i class="fas fa-list"></i> Logs</h2>
+                        <p>System logs, API logs, AI logs, error logs, exchange logs</p>
+                    </div>
+                    <div class="admin-section">
+                        <div class="admin-section-header">
+                            <h3><i class="fas fa-filter"></i> Log Viewer</h3>
+                            <div class="admin-section-actions">
+                                <select class="admin-input admin-input-sm" id="admin-log-level" onchange="loadAdminLogs()">
+                                    <option value="all">All Levels</option>
+                                    <option value="error">Error</option>
+                                    <option value="warn">Warning</option>
+                                    <option value="info">Info</option>
+                                    <option value="debug">Debug</option>
+                                </select>
+                                <select class="admin-input admin-input-sm" id="admin-log-category" onchange="loadAdminLogs()">
+                                    <option value="all">All Categories</option>
+                                    <option value="system">System</option>
+                                    <option value="api">API</option>
+                                    <option value="ai">AI</option>
+                                    <option value="exchange">Exchange</option>
+                                    <option value="error">Errors</option>
+                                </select>
+                                <button class="admin-btn admin-btn-sm" onclick="loadAdminLogs()"><i class="fas fa-sync"></i> Refresh</button>
+                            </div>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-logs-table">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>Level</th>
+                                        <th>Category</th>
+                                        <th>Message</th>
+                                        <th>Source</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-logs-tbody">
+                                    <tr><td colspan="5" class="admin-empty">Loading logs...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Backup & Recovery -->
+                <div class="admin-tab" id="tab-admin-backup">
+                    <div class="admin-tab-header">
+                        <h2><i class="fas fa-cloud-upload-alt"></i> Backup & Recovery</h2>
+                        <p>Database backup, restore, disaster recovery, snapshots</p>
+                    </div>
+                    <div class="admin-stats-grid">
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon" style="background:rgba(34,197,94,0.15);color:#22c55e"><i class="fas fa-database"></i></div>
+                            <div>
+                                <div class="admin-stat-value" id="backup-last">--</div>
+                                <div class="admin-stat-label">Last Backup</div>
+                            </div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon" style="background:rgba(99,102,241,0.15);color:#6366f1"><i class="fas fa-copy"></i></div>
+                            <div>
+                                <div class="admin-stat-value" id="backup-count">0</div>
+                                <div class="admin-stat-label">Total Backups</div>
+                            </div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon" style="background:rgba(234,179,8,0.15);color:#eab308"><i class="fas fa-hard-drive"></i></div>
+                            <div>
+                                <div class="admin-stat-value" id="backup-size">0 GB</div>
+                                <div class="admin-stat-label">Total Size</div>
+                            </div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon" style="background:rgba(239,68,68,0.15);color:#ef4444"><i class="fas fa-shield-alt"></i></div>
+                            <div>
+                                <div class="admin-stat-value" id="backup-status">--</div>
+                                <div class="admin-stat-label">Status</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="admin-section">
+                        <div class="admin-section-header">
+                            <h3><i class="fas fa-history"></i> Backup History</h3>
+                            <div class="admin-section-actions">
+                                <button class="admin-btn admin-btn-sm admin-btn-primary" onclick="triggerBackup()"><i class="fas fa-plus"></i> Create Backup</button>
+                            </div>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-backups-table">
+                                <thead>
+                                    <tr>
+                                        <th>Backup ID</th>
+                                        <th>Type</th>
+                                        <th>Size</th>
+                                        <th>Created</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-backups-tbody">
+                                    <tr><td colspan="6" class="admin-empty">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Security Center -->
+                <div class="admin-tab" id="tab-admin-security">
+                    <div class="admin-tab-header">
+                        <h2><i class="fas fa-lock"></i> Security Center</h2>
+                        <p>Login attempts, suspicious activity, API abuse, audit logs, 2FA status</p>
+                    </div>
+                    <div class="admin-stats-grid">
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon" style="background:rgba(239,68,68,0.15);color:#ef4444"><i class="fas fa-exclamation-triangle"></i></div>
+                            <div>
+                                <div class="admin-stat-value" id="sec-suspicious">0</div>
+                                <div class="admin-stat-label">Suspicious Activities</div>
+                            </div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon" style="background:rgba(234,179,8,0.15);color:#eab308"><i class="fas fa-key"></i></div>
+                            <div>
+                                <div class="admin-stat-value" id="sec-api-abuse">0</div>
+                                <div class="admin-stat-label">API Abuse Attempts</div>
+                            </div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon" style="background:rgba(34,197,94,0.15);color:#22c55e"><i class="fas fa-shield-check"></i></div>
+                            <div>
+                                <div class="admin-stat-value" id="sec-2fa-rate">0%</div>
+                                <div class="admin-stat-label">2FA Adoption</div>
+                            </div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon" style="background:rgba(99,102,241,0.15);color:#6366f1"><i class="fas fa-user-lock"></i></div>
+                            <div>
+                                <div class="admin-stat-value" id="sec-login-attempts">0</div>
+                                <div class="admin-stat-label">Login Attempts (24h)</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="admin-section">
+                        <div class="admin-section-header">
+                            <h3><i class="fas fa-shield"></i> Security Events</h3>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-security-table">
+                                <thead>
+                                    <tr>
+                                        <th>Time</th>
+                                        <th>Event</th>
+                                        <th>User/IP</th>
+                                        <th>Severity</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-security-tbody">
+                                    <tr><td colspan="5" class="admin-empty">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Audit Center -->
+                <div class="admin-tab" id="tab-admin-audit">
+                    <div class="admin-tab-header">
+                        <h2><i class="fas fa-clipboard-list"></i> Audit Center</h2>
+                        <p>User actions, admin actions, financial logs, AI decisions, compliance logs</p>
+                    </div>
+                    <div class="admin-section">
+                        <div class="admin-section-header">
+                            <h3><i class="fas fa-search"></i> Audit Trail</h3>
+                            <div class="admin-section-actions">
+                                <select class="admin-input admin-input-sm" id="admin-audit-category" onchange="loadAdminAudit()">
+                                    <option value="all">All Categories</option>
+                                    <option value="user">User Actions</option>
+                                    <option value="admin">Admin Actions</option>
+                                    <option value="financial">Financial</option>
+                                    <option value="ai">AI Decisions</option>
+                                    <option value="compliance">Compliance</option>
+                                </select>
+                                <button class="admin-btn admin-btn-sm" onclick="loadAdminAudit()"><i class="fas fa-sync"></i> Refresh</button>
+                            </div>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-audit-table">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>Category</th>
+                                        <th>Action</th>
+                                        <th>Actor</th>
+                                        <th>Details</th>
+                                        <th>IP Address</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-audit-tbody">
+                                    <tr><td colspan="6" class="admin-empty">Loading audit trail...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Content Management -->
+                <div class="admin-tab" id="tab-admin-content">
+                    <div class="admin-tab-header">
+                        <h2><i class="fas fa-file-alt"></i> Content Management</h2>
+                        <p>Announcements, help center, tutorials, FAQs, email templates</p>
+                    </div>
+                    <div class="admin-section">
+                        <div class="admin-section-header">
+                            <h3><i class="fas fa-bullhorn"></i> Announcements</h3>
+                            <button class="admin-btn admin-btn-sm admin-btn-primary" onclick="showCreateAnnouncement()"><i class="fas fa-plus"></i> New Announcement</button>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-announcements-table">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Status</th>
+                                        <th>Created</th>
+                                        <th>Views</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-announcements-tbody">
+                                    <tr><td colspan="5" class="admin-empty">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="admin-section">
+                        <div class="admin-section-header">
+                            <h3><i class="fas fa-question-circle"></i> Help Center Articles</h3>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-help-articles-table">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Category</th>
+                                        <th>Status</th>
+                                        <th>Updated</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-help-articles-tbody">
+                                    <tr><td colspan="5" class="admin-empty">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Developer Center -->
+                <div class="admin-tab" id="tab-admin-developer">
+                    <div class="admin-tab-header">
+                        <h2><i class="fas fa-code"></i> Developer Center</h2>
+                        <p>Feature flags, environment variables, cron jobs, deployment history, system configuration</p>
+                    </div>
+                    <div class="admin-stats-grid">
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon" style="background:rgba(99,102,241,0.15);color:#6366f1"><i class="fas fa-flag"></i></div>
+                            <div>
+                                <div class="admin-stat-value" id="dev-features">0</div>
+                                <div class="admin-stat-label">Feature Flags</div>
+                            </div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon" style="background:rgba(34,197,94,0.15);color:#22c55e"><i class="fas fa-tasks"></i></div>
+                            <div>
+                                <div class="admin-stat-value" id="dev-cron">0</div>
+                                <div class="admin-stat-label">Cron Jobs</div>
+                            </div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon" style="background:rgba(234,179,8,0.15);color:#eab308"><i class="fas fa-rocket"></i></div>
+                            <div>
+                                <div class="admin-stat-value" id="dev-deployments">0</div>
+                                <div class="admin-stat-label">Deployments</div>
+                            </div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon" style="background:rgba(239,68,68,0.15);color:#ef4444"><i class="fas fa-cogs"></i></div>
+                            <div>
+                                <div class="admin-stat-value" id="dev-env-vars">0</div>
+                                <div class="admin-stat-label">Env Variables</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="admin-section">
+                        <div class="admin-section-header">
+                            <h3><i class="fas fa-flag"></i> Feature Flags</h3>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-feature-flags-table">
+                                <thead>
+                                    <tr>
+                                        <th>Flag</th>
+                                        <th>Description</th>
+                                        <th>Status</th>
+                                        <th>Updated</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-feature-flags-tbody">
+                                    <tr><td colspan="5" class="admin-empty">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="admin-section">
+                        <div class="admin-section-header">
+                            <h3><i class="fas fa-history"></i> Deployment History</h3>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-deployments-table">
+                                <thead>
+                                    <tr>
+                                        <th>Version</th>
+                                        <th>Status</th>
+                                        <th>Deployed</th>
+                                        <th>Duration</th>
+                                        <th>Deployed By</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-deployments-tbody">
+                                    <tr><td colspan="5" class="admin-empty">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings -->
+                <div class="admin-tab" id="tab-admin-settings">
+                    <div class="admin-tab-header">
+                        <h2><i class="fas fa-cog"></i> Settings</h2>
+                        <p>Admin profile, preferences, and system configuration</p>
+                    </div>
+                    <div class="admin-settings-layout">
+                        <div class="admin-settings-card">
+                            <div class="admin-settings-card-header">
+                                <h3><i class="fas fa-user-cog"></i> Admin Profile</h3>
+                            </div>
+                            <div class="admin-settings-card-body">
+                                <form id="admin-profile-form" onsubmit="handleAdminUpdateProfile(event)">
+                                    <div class="admin-form-group">
+                                        <label>Name</label>
+                                        <input type="text" class="admin-input" id="admin-profile-name" placeholder="Admin Name">
+                                    </div>
+                                    <div class="admin-form-group">
+                                        <label>Email</label>
+                                        <input type="email" class="admin-input" id="admin-profile-email" placeholder="admin@example.com">
+                                    </div>
+                                    <button type="submit" class="admin-btn admin-btn-primary">Update Profile</button>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="admin-settings-card">
+                            <div class="admin-settings-card-header">
+                                <h3><i class="fas fa-bell"></i> Notification Preferences</h3>
+                            </div>
+                            <div class="admin-settings-card-body">
+                                <form id="admin-notif-form" onsubmit="handleAdminUpdateNotif(event)">
+                                    <div class="admin-form-group">
+                                        <label class="admin-checkbox-label">
+                                            <input type="checkbox" id="admin-notif-new-user" checked> New User Registration
+                                        </label>
+                                    </div>
+                                    <div class="admin-form-group">
+                                        <label class="admin-checkbox-label">
+                                            <input type="checkbox" id="admin-notif-drift" checked> Model Drift Alerts
+                                        </label>
+                                    </div>
+                                    <div class="admin-form-group">
+                                        <label class="admin-checkbox-label">
+                                            <input type="checkbox" id="admin-notif-security" checked> Security Events
+                                        </label>
+                                    </div>
+                                    <div class="admin-form-group">
+                                        <label class="admin-checkbox-label">
+                                            <input type="checkbox" id="admin-notif-system" checked> System Health Issues
+                                        </label>
+                                    </div>
+                                    <button type="submit" class="admin-btn admin-btn-primary">Save Preferences</button>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="admin-settings-card">
+                            <div class="admin-settings-card-header">
+                                <h3><i class="fas fa-palette"></i> Appearance</h3>
+                            </div>
+                            <div class="admin-settings-card-body">
+                                <div class="admin-form-group">
+                                    <label>Theme</label>
+                                    <select class="admin-input" id="admin-theme" onchange="applyAdminTheme(this.value)">
+                                        <option value="dark">Dark</option>
+                                        <option value="light">Light</option>
+                                        <option value="system">System Default</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- News Management -->
+                <div class="admin-tab" id="tab-admin-news">
+                    <div class="admin-tab-header">
+                        <h2><i class="fas fa-newspaper"></i> News Management</h2>
+                        <p>Monitor and manage news sources, articles, and sentiment feeds</p>
+                    </div>
+                    <div class="admin-stats-grid">
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-label">Total Articles</div>
+                            <div class="admin-stat-value" id="admin-news-total">--</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-label">Sources Active</div>
+                            <div class="admin-stat-value" id="admin-news-sources">--</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-label">Avg Sentiment</div>
+                            <div class="admin-stat-value" id="admin-news-sentiment">--</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-label">Articles Today</div>
+                            <div class="admin-stat-value" id="admin-news-today">--</div>
+                        </div>
+                    </div>
+                    <div class="admin-section">
+                        <div class="admin-section-header">
+                            <h3>Recent News Articles</h3>
+                            <div class="admin-section-actions">
+                                <input class="admin-input admin-input-sm" placeholder="Search news..." oninput="filterAdminNews(this.value)">
+                            </div>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-news-table">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Source</th>
+                                        <th>Sentiment</th>
+                                        <th>Impact</th>
+                                        <th>Published</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-news-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Whale Monitoring -->
+                <div class="admin-tab" id="tab-admin-whale">
+                    <div class="admin-tab-header">
+                        <h2><i class="fas fa-fish"></i> Whale Monitoring</h2>
+                        <p>Track large wallet movements and whale transactions across exchanges</p>
+                    </div>
+                    <div class="admin-stats-grid">
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-label">Active Whales</div>
+                            <div class="admin-stat-value" id="admin-whale-active">--</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-label">Large Txns (24h)</div>
+                            <div class="admin-stat-value" id="admin-whale-txns">--</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-label">Total Volume</div>
+                            <div class="admin-stat-value" id="admin-whale-volume">--</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-label">Alerts Triggered</div>
+                            <div class="admin-stat-value" id="admin-whale-alerts">--</div>
+                        </div>
+                    </div>
+                    <div class="admin-section">
+                        <div class="admin-section-header">
+                            <h3>Whale Transactions</h3>
+                            <div class="admin-section-actions">
+                                <input class="admin-input admin-input-sm" placeholder="Search address..." oninput="filterAdminWhale(this.value)">
+                            </div>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-whale-table">
+                                <thead>
+                                    <tr>
+                                        <th>Wallet</th>
+                                        <th>Asset</th>
+                                        <th>Amount</th>
+                                        <th>USD Value</th>
+                                        <th>Type</th>
+                                        <th>Exchange</th>
+                                        <th>Timestamp</th>
+                                        <th>Risk</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-whale-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Risk Configuration -->
+                <div class="admin-tab" id="tab-admin-risk">
+                    <div class="admin-tab-header">
+                        <h2><i class="fas fa-shield-alt"></i> Risk Configuration</h2>
+                        <p>Configure system-wide risk parameters, limits, and thresholds</p>
+                    </div>
+                    <div class="admin-stats-grid">
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-label">VaR (95%)</div>
+                            <div class="admin-stat-value" id="admin-risk-var">--</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-label">CVaR (95%)</div>
+                            <div class="admin-stat-value" id="admin-risk-cvar">--</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-label">Max Drawdown</div>
+                            <div class="admin-stat-value" id="admin-risk-drawdown">--</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-label">Risk Score</div>
+                            <div class="admin-stat-value" id="admin-risk-score">--</div>
+                        </div>
+                    </div>
+                    <div class="admin-section">
+                        <div class="admin-section-header">
+                            <h3>Risk Parameters</h3>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-risk-params-table">
+                                <thead>
+                                    <tr>
+                                        <th>Parameter</th>
+                                        <th>Current Value</th>
+                                        <th>Min</th>
+                                        <th>Max</th>
+                                        <th>Default</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-risk-params-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="admin-section">
+                        <div class="admin-section-header">
+                            <h3>Stress Test Scenarios</h3>
+                            <div class="admin-section-actions">
+                                <button class="admin-btn admin-btn-sm admin-btn-primary" onclick="showAdminToast('Run stress test','info')"><i class="fas fa-play"></i> Run All</button>
+                            </div>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-stress-test-table">
+                                <thead>
+                                    <tr>
+                                        <th>Scenario</th>
+                                        <th>Impact</th>
+                                        <th>Probability</th>
+                                        <th>Loss Estimate</th>
+                                        <th>Last Run</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-stress-test-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alert Management -->
+                <div class="admin-tab" id="tab-admin-alerts">
+                    <div class="admin-tab-header">
+                        <h2><i class="fas fa-bell"></i> Alert Management</h2>
+                        <p>Configure and monitor system alerts, notifications, and triggers</p>
+                    </div>
+                    <div class="admin-stats-grid">
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-label">Active Alerts</div>
+                            <div class="admin-stat-value" id="admin-alerts-active">--</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-label">Triggered (24h)</div>
+                            <div class="admin-stat-value" id="admin-alerts-triggered">--</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-label">Critical</div>
+                            <div class="admin-stat-value" id="admin-alerts-critical">--</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-label">Channels</div>
+                            <div class="admin-stat-value" id="admin-alerts-channels">--</div>
+                        </div>
+                    </div>
+                    <div class="admin-section">
+                        <div class="admin-section-header">
+                            <h3>Alert Rules</h3>
+                            <div class="admin-section-actions">
+                                <button class="admin-btn admin-btn-sm admin-btn-primary" onclick="showAdminToast('New alert rule form','info')"><i class="fas fa-plus"></i> New Rule</button>
+                            </div>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-alerts-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Type</th>
+                                        <th>Condition</th>
+                                        <th>Threshold</th>
+                                        <th>Channel</th>
+                                        <th>Status</th>
+                                        <th>Last Triggered</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-alerts-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- API Gateway -->
+                <div class="admin-tab" id="tab-admin-apigateway">
+                    <div class="admin-tab-header">
+                        <h2><i class="fas fa-network-wired"></i> API Gateway</h2>
+                        <p>Manage API keys, rate limits, endpoints, and usage analytics</p>
+                    </div>
+                    <div class="admin-stats-grid">
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-label">Total API Keys</div>
+                            <div class="admin-stat-value" id="admin-api-keys">--</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-label">Requests/min</div>
+                            <div class="admin-stat-value" id="admin-api-rpm">--</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-label">Active Users</div>
+                            <div class="admin-stat-value" id="admin-api-users">--</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-label">Error Rate</div>
+                            <div class="admin-stat-value" id="admin-api-errors">--</div>
+                        </div>
+                    </div>
+                    <div class="admin-section">
+                        <div class="admin-section-header">
+                            <h3>API Keys</h3>
+                            <div class="admin-section-actions">
+                                <input class="admin-input admin-input-sm" placeholder="Search keys..." oninput="filterAdminApiKeys(this.value)">
+                            </div>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-apigateway-table">
+                                <thead>
+                                    <tr>
+                                        <th>Key (masked)</th>
+                                        <th>Owner</th>
+                                        <th>Plan</th>
+                                        <th>Rate Limit</th>
+                                        <th>Requests (24h)</th>
+                                        <th>Status</th>
+                                        <th>Created</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-apigateway-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics -->
+                <div class="admin-tab" id="tab-admin-analytics">
+                    <div class="admin-tab-header">
+                        <h2><i class="fas fa-chart-bar"></i> Analytics</h2>
+                        <p>Platform-wide analytics, user behavior, and performance metrics</p>
+                    </div>
+                    <div class="admin-stats-grid">
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-label">DAU</div>
+                            <div class="admin-stat-value" id="admin-analytics-dau">--</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-label">MAU</div>
+                            <div class="admin-stat-value" id="admin-analytics-mau">--</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-label">Conversion</div>
+                            <div class="admin-stat-value" id="admin-analytics-conversion">--</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-label">Retention</div>
+                            <div class="admin-stat-value" id="admin-analytics-retention">--</div>
+                        </div>
+                    </div>
+                    <div class="admin-section">
+                        <div class="admin-section-header">
+                            <h3>Page Views (Top Pages)</h3>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-analytics-table">
+                                <thead>
+                                    <tr>
+                                        <th>Page</th>
+                                        <th>Views</th>
+                                        <th>Unique Users</th>
+                                        <th>Avg Time</th>
+                                        <th>Bounce Rate</th>
+                                        <th>Trend</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-analytics-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="/static/admin.js?v=2"></script>
+</body>
+</html>
